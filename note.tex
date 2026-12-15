@@ -154,8 +154,7 @@ Schanuel's conjecture, which needs the whole tree. Four exponentials
 v4.36.0, proves
 \texttt{diaz\_of\_sfe\ :\ StrongFourExponentials\ →\ DiazModulusConjecture}.
 It needs four exponentials, not Schanuel. So the first milestone is
-\texttt{JointPeriods}. That leaves out about 1,200 modules, the 177 GB
-file among them.
+\texttt{JointPeriods}. That leaves out about 1,200 modules.
 
 \begin{center}\includegraphics[scale=0.76]{build/figures/c0baa0a434004305b5045421be49cb164dcc7dbd.pdf}\end{center}
 
@@ -217,7 +216,8 @@ changes. Each is logged per declaration.
   \textbf{\texttt{PPOmegaAction}, 177 GB.} The cost comes from the
   statement of one lemma, not its proof. The kernel unfolds two
   \texttt{abbrev}s and compares a term of about 184k nodes; the
-  elaborator does the same check in 3 s. Not on the Diaz path.
+  elaborator does the same check in 3 s. It is on the Diaz path: 17
+  modules there wait on it.
 \item
   \textbf{\texttt{MixedLog}, kernel timeout.} Two slow defeq checks, the
   second hidden behind the first. Each is cheap when the sheaf theory is
