@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get update && sudo apt-get install -y pandoc texlive-xetex texlive-fonts-recommended lmodern fonts-dejavu-core
+      - run: sudo apt-get update && sudo apt-get install -y pandoc texlive-xetex texlive-fonts-recommended texlive-latex-extra lmodern fonts-dejavu-core fonts-texgyre
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
       - run: npm install -g @mermaid-js/mermaid-cli
@@ -21,6 +21,6 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f note.tex note.pdf && git add -A -f build/figures
+          git add -f note.tex note.pdf && git add -A build/figures && git add -f build/figures/*.pdf
           git diff --cached --quiet || git commit -m "Rebuild note.tex and note.pdf from note.md"
           git push

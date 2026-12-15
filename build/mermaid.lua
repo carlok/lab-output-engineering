@@ -1,4 +1,4 @@
--- Render ```mermaid blocks to PDF figures with mermaid-cli (mmdc), light theme.
+-- Render ```mermaid blocks to PDF figures with mermaid-cli (mmdc), light theme from build/mermaid.json.
 local outdir = "build/figures"
 os.execute("mkdir -p " .. outdir)
 
@@ -12,7 +12,8 @@ function CodeBlock(el)
     local s = io.open(src, "w"); s:write(el.text); s:close()
     local cfg = os.getenv("PUPPETEER_CFG")
     local p = cfg and (" -p " .. cfg) or ""
-    assert(os.execute("mmdc -t default -b white -f -i " .. src .. " -o " .. out .. p))
+    assert(os.execute("mmdc -c build/mermaid.json -b white --pdfFit -i " .. src .. " -o " .. out .. p))
+    os.remove(src)
   end
-  return pandoc.Para({ pandoc.Image({}, out) })
+  return pandoc.Para({ pandoc.Image({}, out, "", { width = "100%" }) })
 end

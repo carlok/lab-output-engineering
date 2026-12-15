@@ -1,0 +1,32 @@
+% Typography for note.pdf: one light palette.
+\usepackage{xcolor}
+\definecolor{ink}{HTML}{1F2A33}
+\definecolor{accent}{HTML}{2F5D8A}
+\definecolor{muted}{HTML}{5B6B7A}
+\color{ink}
+\hypersetup{colorlinks=true,linkcolor=accent,urlcolor=accent,citecolor=accent}
+
+\usepackage{titlesec}
+\titleformat{\section}{\normalfont\large\bfseries\color{accent}}{}{0pt}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries\color{ink}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{1.6ex plus .4ex}{0.6ex}
+\titlespacing*{\subsection}{0pt}{1.2ex plus .3ex}{0.4ex}
+
+\usepackage{enumitem}
+\setlist{itemsep=0.2ex,topsep=0.6ex,leftmargin=1.2em}
+\setlength{\parskip}{0.5ex}
+\setlength{\parindent}{0pt}
+
+\usepackage{etoolbox}
+\AtBeginEnvironment{longtable}{\small}
+\renewcommand{\arraystretch}{1.15}
+
+\providecommand{\notesub}{}
+\makeatletter
+\renewcommand{\maketitle}{%
+  {\raggedright
+   {\LARGE\bfseries\color{ink}\@title\par}\vspace{0.6ex}
+   {\large\color{muted}\notesub\par}\vspace{1.2ex}
+   {\small\color{muted}\@author\quad·\quad\@date\par}}
+  \vspace{1ex}{\color{muted}\rule{\linewidth}{0.4pt}}\vspace{1ex}}
+\makeatother

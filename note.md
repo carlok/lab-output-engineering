@@ -1,167 +1,99 @@
 ---
 title: "Engineering on lab-scale Lean output"
-subtitle: "A method, with openai/math → Diaz's modulus conjecture as the working example"
+header-includes: \def\notesub{Method and a working example: openai/math → Diaz's modulus conjecture}
 author: "Carlo Perassi, with Claude (Anthropic)"
-date: "Draft, 2026-12-15"
+date: "Draft · 2026-12-15"
 ---
 
-> **How this was made.** The engineering described here, and this note's first draft, were done by Claude agents
-> (Anthropic) working under Carlo Perassi's direction. Every proof result reported below was checked by a Lean
-> build, not by reading. The mathematics in the example belongs to its authors: the theorems and proofs taken from
-> `openai/math` are OpenAI's; only the porting and engineering are ours.
+*Claude agents did the engineering and wrote this draft, under Carlo Perassi's direction. Every result below was
+checked by a Lean build. Theorems and proofs taken from `openai/math` are OpenAI's; only the porting and engineering
+are ours.*
 
-> **Status.** Draft. The example's milestone M1 is not closed yet (see §5). Numbers are dated.
+# The problem
 
-# 1. The situation
+Labs now publish Lean developments of thousands of modules, pinned to one toolchain and left unmaintained. In our
+example one 105-line file needs 177 GB to check. A library that wants a single theorem from such a dump has to
+take all of it, at an old Mathlib.
 
-Frontier labs now publish very large Lean developments. They tend to be:
+# The method
 
-- **monolithic**: thousands of modules behind one headline theorem;
-- **pinned** to a single Lean and Mathlib release, and not maintained after publication;
-- **expensive to check**: in our example a single 105-line file needed 177 GB of memory;
-- **openly licensed** (Apache-2.0 in the example).
-
-They contain proved statements that nobody has made usable. A library that wants one of them faces the whole dump at
-an old toolchain. This note describes the work that turns such a dump into something a library can import, and
-reports one case.
-
-# 2. The method
-
-We work by **mathematical milestones**, not by files. A milestone is one theorem of the dump that some existing
-library needs. Each milestone goes through the same steps.
+Work by milestone: one theorem of the dump that an existing library needs.
 
 ```mermaid
 flowchart LR
-  A["Pick a milestone<br/>(a theorem another library needs)"] --> B["Import closure<br/>(only the modules it needs)"]
-  B --> C["Port to the user's toolchain<br/>(statements fixed, proofs repaired)"]
-  C --> D["Engineer the hard files<br/>(kernel and memory hogs)"]
-  D --> E["Bridge<br/>(lab statement ⇒ user's hypothesis)"]
-  E --> F["Audit the statement<br/>(vacuity, unused hypotheses)"]
-  F --> G["Publish in the user's library<br/>credited, plus cheap corollaries"]
-  G --> A
+  A[Milestone] --> B[Import closure] --> C[Port] --> D[Engineer<br/>costly files] --> E[Bridge] --> F[Audit] --> G[Publish]
+  G -.->|next| A
 ```
 
-1. **Closure.** Compute the import closure of the milestone and port only that. The dependency graph is laid out
-   in layers: layer 0 imports only Mathlib, layer *k* imports layers below *k*.
-2. **Port.** Move the closure to the toolchain of the library that will use it. Statements stay as the lab wrote
-   them. When the new Mathlib makes a statement ill-typed, the change is *forced*, recorded one by one, and reviewed by
-   a human before publication.
-3. **Engineer.** Some files fail for cost, not for API drift: kernel timeouts, memory caps. These get diagnosed
-   (bisection, per-declaration timing) and repaired without changing statements.
-4. **Bridge.** A short file proves that the lab's statement implies the hypothesis the user's library assumes. This is
-   where differences in formulation show up.
-5. **Audit.** A kernel-checked statement is only as good as its formulation. Check for vacuous hypotheses and for
-   conclusions weaker than they look.
-6. **Publish and mine.** The bridged result goes into the user's library with exact credit. Cheap corollaries are a
-   side product, not the goal.
+- **Closure.** Port only the modules the milestone imports.
+- **Port.** Statements stay as the lab wrote them. A change forced by the new Mathlib is logged and reviewed.
+- **Engineer.** Fix files that fail on cost (kernel timeouts, memory), not on API drift. Statements unchanged.
+- **Bridge.** A short proof that the lab's statement gives the hypothesis the library assumes.
+- **Audit.** Check the statement for vacuous hypotheses and weak conclusions.
+- **Publish.** Into the user's library, with exact credit. Corollaries are a by-product.
 
-The product is a usable library. New theorems are a by-product.
+# Example: openai/math → Diaz
 
-# 3. Working example: `openai/math` → Diaz's modulus conjecture
+**The dump.** `openai/math` at `0a7d702`: Lean v4.34.1, Apache-2.0, 5,984 modules in 41 import layers. Its headline
+is Schanuel's conjecture, which needs the whole tree. Four exponentials (`FourExponentials`) is proved earlier, in
+`Proofs/JointPeriods`, whose closure has 4,805 modules.
 
-## 3.1 The two ends
-
-- **The dump.** `openai/math` at commit `0a7d702`, Lean v4.34.1, Mathlib `d13f23b`, Apache-2.0. 5,984 modules in 41
-  import layers. Among its claims: Schanuel's conjecture (layer 41, the whole tree) and a four exponentials statement
-  `FourExponentials` (proved in `Proofs/JointPeriods`, layer 39, 4,805 modules in its closure).
-- **The user library.** `diaz-modulus-lean`, Lean and Mathlib v4.36.0. It proves
-  `Diaz.diaz_of_sfe : StrongFourExponentials → DiazModulusConjecture`. Diaz needs four exponentials, not Schanuel.
-
-So the first milestone, **M1**, is `JointPeriods`, not the headline theorem. It saves about 1,200 modules,
-including the most expensive file of the tree.
+**The library.** `diaz-modulus-lean`, Lean and Mathlib v4.36.0, proves
+`diaz_of_sfe : StrongFourExponentials → DiazModulusConjecture`. It needs four exponentials, not Schanuel. So the
+first milestone is `JointPeriods`. That leaves out about 1,200 modules, the 177 GB file among them.
 
 ```mermaid
 flowchart LR
-  JP["OpenAI: Proofs/JointPeriods<br/>proves FourExponentials<br/>(4,805 modules)"] --> BR["Bridge.lean (59 lines)<br/>FourExponentials ⇒<br/>Diaz.StrongFourExponentials"]
-  BR --> DZ["Diaz.diaz_of_sfe"]
-  DZ --> DM["DiazModulusConjecture"]
-  SCH["OpenAI: Schanuel<br/>(5,984 modules)"] -.->|"M2, not needed by Diaz"| X["…"]
+  JP["JointPeriods<br/>4,805 modules"] --> BR["Bridge<br/>59 lines"] --> DZ["diaz_of_sfe"] --> DM["Diaz's modulus<br/>conjecture"]
 ```
 
-## 3.2 The bridge came first
+## Bridge first
 
-The bridge was written before the port finished, against OpenAI's *statement* files only (`MixedTate/FourSpec`,
-`MixedTate/Four`), which sit at layers 1–2 and port in seconds. It is 59 lines, uses only the second clause of
-`FourExponentials` (the strong form over $\overline{\mathbb{Q}}$), and its axioms are `propext`, `Classical.choice`
-and `Quot.sound`. It proves the conditional `FourExponentials → DiazModulusConjecture`. Writing it first settled the
-formulation question early: OpenAI uses `span qbar (insert 1 {z | exp z ∈ qbar})` where Diaz uses `LogAlgTilde`, and
-four helper lemmas close the gap.
+The bridge was written against OpenAI's statement files alone, which port in seconds. It has 59 lines and the
+standard axioms. It uses the second clause of `FourExponentials`, the strong form over $\overline{\mathbb Q}$, and
+four helper lemmas to match OpenAI's `span qbar (insert 1 {z | exp z ∈ qbar})` to Diaz's `LogAlgTilde`. So the
+formulation risk was settled before the port finished. The result becomes unconditional once `JointPeriods` builds.
 
-The bridge becomes unconditional when the closure of `JointPeriods` builds.
+## Port
 
-## 3.3 Port progress
+| Pass | Date | Modules ok |
+|---:|:--|--:|
+| 1 | 12-13 | 1,174 (20%) |
+| 9 | 12-14 | 4,483 (75%) |
+| 19 | 12-15 | 5,743 (96%) |
 
-| Pass | Date | Modules ok (of 5,984) | Share |
-|---|---|---|---|
-| 1 | 2026-12-13 | 1,174 | 20% |
-| 4 | 2026-12-14 | 3,363 | 56% |
-| 9 | 2026-12-14 | 4,483 | 75% |
-| 18 | 2026-12-15 | 5,729 | 95.7% |
-| 19 | 2026-12-15 | 5,743 | 96.0% |
+Each pass ranks failures by how many modules they block. Rule-based fixers take the mechanical ones. Agents take
+the top blockers, one file each, under a written brief. A check gates every patch: build rc 0, and no new `sorry`,
+axiom, `native_decide` or heartbeat option.
 
-The loop: a build pass ranks failures by how many modules they block; rule-based fixers handle the mechanical cases;
-agents take the top blockers one file each, under a written brief; a human-run check (no new `sorry`, axiom,
-`native_decide` or heartbeat option; compile rc 0) gates every patch.
+Most failures between v4.34 and v4.36 have one of a few causes:
 
-```mermaid
-flowchart LR
-  P["Build pass"] --> R["Rank failures<br/>by modules blocked"]
-  R --> F["Rule fixers<br/>(mechanical)"]
-  R --> AG["Agents<br/>(one file each, brief)"]
-  F --> CK["Check: rc 0, no new sorry/axiom,<br/>statement unchanged or logged"]
-  AG --> CK
-  CK --> P
-```
-
-## 3.4 What breaks between v4.34 and v4.36
-
-Most failures are API drift with a short list of causes:
-
-| Change in Lean/Mathlib | Repair |
-|---|---|
+| Change | Repair |
+|:--|:--|
 | `End`, `Aut`, `FundamentalGroup` became structures | `.asHom`, `.asIso`, `.of`, `fromPath` |
-| protected lemmas | `Matrix.one_apply`, `Polynomial.coeff_one_zero`, … |
-| new `Matrix.vec` clashes with local `vec` | qualify the local name |
-| `ext` descends one level further into `ℤ_[p]` | cap it: `ext i j p : 3` |
-| module system: plain `import` is private | `public import` when the content appears in public statements |
-| `IsLattice` renamed `IsFullLattice` | rename (forced statement change, meaning unchanged) |
+| lemmas became protected | `Matrix.one_apply`, `Polynomial.coeff_one_zero` |
+| `ext` goes one level deeper into `ℤ_[p]` | `ext i j p : 3` |
+| plain `import` is private under modules | `public import` |
 
-The structure changes are the only source of forced statement changes; they are logged per declaration for review.
+Only the structure changes and one Mathlib rename force statement changes. Each is logged per declaration.
 
-## 3.5 Engineering the hard files
+## Costly files
 
-Three cases, each a different kind of cost.
+- **`PPOmegaAction`, 177 GB.** The cost comes from the statement of one lemma, not its proof. The kernel unfolds two
+  `abbrev`s and compares a term of about 184k nodes; the elaborator does the same check in 3 s. Not on the Diaz
+  path.
+- **`MixedLog`, kernel timeout.** Two slow defeq checks, the second hidden behind the first. Each is cheap when the
+  sheaf theory is a variable and slow when it is concrete de Rham. The fix proves the conversion once over an
+  abstract theory, then instantiates it. Three private lemmas; 394 s.
+- **`Purity`, missing instance.** An import added by the port was private under v4.36 modules. One line.
 
-- **`PPOmegaAction` (177 GB, 6,116 s).** Bisection showed the cost is the kernel's check of one *statement*: the
-  definitional equality `LogSeries p ≡ (Ωc p).rg`. The kernel unfolds two `abbrev`s first and compares a term of
-  about 184k unshared nodes. The elaborator does the same check in about 3 s. Proposed repair (untested): turn those
-  `abbrev`s into `@[reducible] def`, which changes only the kernel's unfolding order. Not on M1's path.
-- **`Geo/Deligne/MixedLog` (kernel timeout).** The original fails at 375 s with a kernel deterministic timeout. Timing
-  each declaration separately found *two* slow checks, the second hidden behind the first. Both are a defeq between
-  two presentations of the same complex. It is cheap when the sheaf theory is a variable and expensive when it is the
-  concrete de Rham theory. Repair: prove the conversion once over an abstract theory, then instantiate. Three private
-  lemmas, statements unchanged, 394 s.
-- **`Deep/Frob/Purity` (instance not found).** A missing import added by the port was private under v4.36's module
-  system; the fix is `public import`. One line.
+# Status
 
-# 4. Credit, licence, wording
+- **M1, four exponentials → Diaz.** The bridge is done, though conditional. The port is at 96%; what remains on the
+  `JointPeriods` path is failing modules and three heavy files.
+- **M2, Schanuel.** The other ~1,200 modules.
+- **Before publication:** human review of the forced statement changes.
 
-- OpenAI's files keep their attribution and `LICENSE-OpenAI`; each modified file carries a line saying what was
-  changed and by whom.
-- Every result is labelled "OpenAI's", "OpenAI's, simplified", or "ours".
-- A corollary of a lab theorem inherits the lab's formulation; the audit step is what keeps corollaries honest.
-- No Mathlib pull requests are opened by agents.
-
-# 5. Status and open items
-
-- **M1** (four exponentials → Diaz): bridge done and conditional; port of the closure at about 96% of the tree; open:
-  the remaining failing and blocked modules on the `JointPeriods` path, and three heavy files.
-- **M2** (Schanuel): the remaining ~1,200 modules, including `PPOmegaAction`.
-- **Forced statement changes**: listed per declaration in the port log (count TODO), for review before publication.
-- **Audit**: a vacuity sweep over OpenAI's challenge statements has run; its results feed the bridge review.
-
-# 6. Related work
-
-- Sutherland's independent check of the Schanuel claim used a 192-core machine.
-- `Guilhermefds/gieseking-transcendence` extracted a 3,274-module closure of `openai/math` for one theorem and derived
-  the transcendence of Gieseking's constant from it: the same closure-then-reuse idea, applied by someone else.
+Related: Sutherland checked the Schanuel claim independently on a 192-core machine.
+`Guilhermefds/gieseking-transcendence` cut a 3,274-module closure for one theorem and derived that Gieseking's
+constant is transcendental, the same closure-then-reuse idea.

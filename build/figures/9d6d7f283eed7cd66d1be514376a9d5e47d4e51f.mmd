@@ -1,8 +1,0 @@
-flowchart LR
-  A["Pick a milestone<br/>(a theorem another library needs)"] --> B["Import closure<br/>(only the modules it needs)"]
-  B --> C["Port to the user's toolchain<br/>(statements fixed, proofs repaired)"]
-  C --> D["Engineer the hard files<br/>(kernel and memory hogs)"]
-  D --> E["Bridge<br/>(lab statement ⇒ user's hypothesis)"]
-  E --> F["Audit the statement<br/>(vacuity, unused hypotheses)"]
-  F --> G["Publish in the user's library<br/>credited, plus cheap corollaries"]
-  G --> A
