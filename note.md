@@ -90,7 +90,8 @@ Only the structure changes and one Mathlib rename force statement changes. Each 
 - **M1, four exponentials → Diaz: closed (12-15).** All 4,806 modules on the `JointPeriods` path build on v4.36.
   `diazModulusConjecture : DiazModulusConjecture` holds with no hypothesis and the standard axioms
   (`propext`, `Classical.choice`, `Quot.sound`). The statement files and `JointPeriods` itself are OpenAI's text,
-  unchanged; 528 files below them carry patches, and three statements gained a coercion (`f` → `f.asHom`).
+  unchanged; 441 files below them carry patches. Some intermediate statements changed spelling only, because
+  Mathlib v4.36 made `End` and `Aut` structures (`f` → `f.asHom`) and renamed a few notions; none changes meaning.
   Heavy builds cost about $7 of rented time.
 - **M2, Schanuel.** The other ~1,200 modules.
 
