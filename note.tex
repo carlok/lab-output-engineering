@@ -244,10 +244,12 @@ changes. Each is logged per declaration.
   \texttt{diazModulusConjecture\ :\ DiazModulusConjecture} holds with no
   hypothesis and the standard axioms (\texttt{propext},
   \texttt{Classical.choice}, \texttt{Quot.sound}). The statement files
-  and \texttt{JointPeriods} itself are OpenAI's text, unchanged; 528
-  files below them carry patches, and three statements gained a coercion
-  (\texttt{f} → \texttt{f.asHom}). Heavy builds cost about \$7 of rented
-  time.
+  and \texttt{JointPeriods} itself are OpenAI's text, unchanged; 441
+  files below them carry patches. Some intermediate statements changed
+  spelling only, because Mathlib v4.36 made \texttt{End} and
+  \texttt{Aut} structures (\texttt{f} → \texttt{f.asHom}) and renamed a
+  few notions; none changes meaning. Heavy builds cost about \$7 of
+  rented time.
 \item
   \textbf{M2, Schanuel.} The other \textasciitilde1,200 modules.
 \end{itemize}
