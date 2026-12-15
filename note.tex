@@ -51,26 +51,12 @@
 % Allow footnotes in longtable head/foot
 \IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
 \makesavenoteenv{longtable}
-\usepackage{graphicx}
-\makeatletter
-\newsavebox\pandoc@box
-\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
-  \sbox\pandoc@box{#1}%
-  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
-  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
-  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
-  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
-  \else\usebox{\pandoc@box}%
-  \fi%
-}
-% Set default figure placement to htbp
-\def\fps@figure{htbp}
-\makeatother
 \setlength{\emergencystretch}{3em} % prevent overfull lines
 \providecommand{\tightlist}{%
   \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
 % Typography for note.pdf: one light palette.
 \usepackage{xcolor}
+\usepackage{graphicx}
 \definecolor{ink}{HTML}{1F2A33}
 \definecolor{accent}{HTML}{2F5D8A}
 \definecolor{muted}{HTML}{5B6B7A}
@@ -95,7 +81,7 @@
 \makeatletter
 \renewcommand{\maketitle}{%
   {\raggedright
-   {\LARGE\bfseries\color{ink}\@title\par}\vspace{0.6ex}
+   {\Large\bfseries\color{ink}\@title\par}\vspace{0.6ex}
    \vspace{0.6ex}
    {\small\color{muted}\@author\quad·\quad\@date\par}}
   \vspace{1ex}{\color{muted}\rule{\linewidth}{0.4pt}}\vspace{1ex}}
@@ -133,7 +119,7 @@ dump has to take all of it, at an old Mathlib.
 Work by milestone: one theorem of the dump that an existing library
 needs.
 
-\pandocbounded{\includegraphics[keepaspectratio]{build/figures/b729b53867ce29cb0b418cb386c65d00e37392e7.pdf}}
+\begin{center}\includegraphics[scale=0.5]{build/figures/b729b53867ce29cb0b418cb386c65d00e37392e7.pdf}\end{center}
 
 \begin{itemize}
 \tightlist
@@ -171,7 +157,7 @@ It needs four exponentials, not Schanuel. So the first milestone is
 \texttt{JointPeriods}. That leaves out about 1,200 modules, the 177 GB
 file among them.
 
-\pandocbounded{\includegraphics[keepaspectratio]{build/figures/c0baa0a434004305b5045421be49cb164dcc7dbd.pdf}}
+\begin{center}\includegraphics[scale=0.5]{build/figures/c0baa0a434004305b5045421be49cb164dcc7dbd.pdf}\end{center}
 
 \subsection{Bridge first}\label{bridge-first}
 
