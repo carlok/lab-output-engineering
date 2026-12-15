@@ -16,5 +16,5 @@ function CodeBlock(el)
     os.remove(src)
   end
   -- same scale for every diagram, so the box text matches across figures
-  return pandoc.RawBlock("latex", "\\begin{center}\\includegraphics[scale=0.82]{" .. out .. "}\\end{center}")
+  return pandoc.RawBlock("latex", "\\begin{center}\\includegraphics[scale=0.76]{" .. out .. "}\\end{center}")
 end
