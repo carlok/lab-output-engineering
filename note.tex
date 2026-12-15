@@ -1,0 +1,362 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\PassOptionsToPackage{dvipsnames,svgnames,x11names}{xcolor}
+\documentclass[
+]{article}
+\usepackage{xcolor}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+  \setmainfont[]{Latin Modern Roman}
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{longtable,booktabs,array}
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makeatother
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+\hypersetup{
+  pdftitle={Engineering on lab-scale Lean output},
+  pdfauthor={Carlo Perassi, with Claude (Anthropic)},
+  colorlinks=true,
+  linkcolor={Maroon},
+  filecolor={Maroon},
+  citecolor={Blue},
+  urlcolor={Blue},
+  pdfcreator={LaTeX via pandoc}}
+
+\title{Engineering on lab-scale Lean output}
+\usepackage{etoolbox}
+\makeatletter
+\providecommand{\subtitle}[1]{% add subtitle to \maketitle
+  \apptocmd{\@title}{\par {\large #1 \par}}{}{}
+}
+\makeatother
+\subtitle{A method, with openai/math → Diaz's modulus conjecture as the
+working example}
+\author{Carlo Perassi, with Claude (Anthropic)}
+\date{Draft, 2026-12-15}
+
+\begin{document}
+\maketitle
+
+\begin{quote}
+\textbf{How this was made.} The engineering described here, and this
+note's first draft, were done by Claude agents (Anthropic) working under
+Carlo Perassi's direction. Every proof result reported below was checked
+by a Lean build, not by reading. The mathematics in the example belongs
+to its authors: the theorems and proofs taken from \texttt{openai/math}
+are OpenAI's; only the porting and engineering are ours.
+\end{quote}
+
+\begin{quote}
+\textbf{Status.} Draft. The example's milestone M1 is not closed yet
+(see §5). Numbers are dated.
+\end{quote}
+
+\section{1. The situation}\label{the-situation}
+
+Frontier labs now publish very large Lean developments. They tend to be:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{monolithic}: thousands of modules behind one headline theorem;
+\item
+  \textbf{pinned} to a single Lean and Mathlib release, and not
+  maintained after publication;
+\item
+  \textbf{expensive to check}: in our example a single 105-line file
+  needed 177 GB of memory;
+\item
+  \textbf{openly licensed} (Apache-2.0 in the example).
+\end{itemize}
+
+They contain proved statements that nobody has made usable. A library
+that wants one of them faces the whole dump at an old toolchain. This
+note describes the work that turns such a dump into something a library
+can import, and reports one case.
+
+\section{2. The method}\label{the-method}
+
+We work by \textbf{mathematical milestones}, not by files. A milestone
+is one theorem of the dump that some existing library needs. Each
+milestone goes through the same steps.
+
+\pandocbounded{\includegraphics[keepaspectratio]{build/figures/41088b1a10e853b44b4d6284e0098399871154f4.pdf}}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Closure.} Compute the import closure of the milestone and port
+  only that. The dependency graph is laid out in layers: layer 0 imports
+  only Mathlib, layer \emph{k} imports layers below \emph{k}.
+\item
+  \textbf{Port.} Move the closure to the toolchain of the library that
+  will use it. Statements stay as the lab wrote them. When the new
+  Mathlib makes a statement ill-typed, the change is \emph{forced},
+  recorded one by one, and reviewed by a human before publication.
+\item
+  \textbf{Engineer.} Some files fail for cost, not for API drift: kernel
+  timeouts, memory caps. These get diagnosed (bisection, per-declaration
+  timing) and repaired without changing statements.
+\item
+  \textbf{Bridge.} A short file proves that the lab's statement implies
+  the hypothesis the user's library assumes. This is where differences
+  in formulation show up.
+\item
+  \textbf{Audit.} A kernel-checked statement is only as good as its
+  formulation. Check for vacuous hypotheses and for conclusions weaker
+  than they look.
+\item
+  \textbf{Publish and mine.} The bridged result goes into the user's
+  library with exact credit. Cheap corollaries are a side product, not
+  the goal.
+\end{enumerate}
+
+The product is a usable library. New theorems are a by-product.
+
+\section{\texorpdfstring{3. Working example: \texttt{openai/math} →
+Diaz's modulus
+conjecture}{3. Working example: openai/math → Diaz's modulus conjecture}}\label{working-example-openaimath-diazs-modulus-conjecture}
+
+\subsection{3.1 The two ends}\label{the-two-ends}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{The dump.} \texttt{openai/math} at commit \texttt{0a7d702},
+  Lean v4.34.1, Mathlib \texttt{d13f23b}, Apache-2.0. 5,984 modules in
+  41 import layers. Among its claims: Schanuel's conjecture (layer 41,
+  the whole tree) and a four exponentials statement
+  \texttt{FourExponentials} (proved in \texttt{Proofs/JointPeriods},
+  layer 39, 4,805 modules in its closure).
+\item
+  \textbf{The user library.} \texttt{diaz-modulus-lean}, Lean and
+  Mathlib v4.36.0. It proves
+  \texttt{Diaz.diaz\_of\_sfe\ :\ StrongFourExponentials\ →\ DiazModulusConjecture}.
+  Diaz needs four exponentials, not Schanuel.
+\end{itemize}
+
+So the first milestone, \textbf{M1}, is \texttt{JointPeriods}, not the
+headline theorem. It saves about 1,200 modules, including the most
+expensive file of the tree.
+
+\pandocbounded{\includegraphics[keepaspectratio]{build/figures/62dc1f2be53a83af3bdfec298df871bf738889c3.pdf}}
+
+\subsection{3.2 The bridge came first}\label{the-bridge-came-first}
+
+The bridge was written before the port finished, against OpenAI's
+\emph{statement} files only (\texttt{MixedTate/FourSpec},
+\texttt{MixedTate/Four}), which sit at layers 1--2 and port in seconds.
+It is 59 lines, uses only the second clause of \texttt{FourExponentials}
+(the strong form over \(\overline{\mathbb{Q}}\)), and its axioms are
+\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. It
+proves the conditional
+\texttt{FourExponentials\ →\ DiazModulusConjecture}. Writing it first
+settled the formulation question early: OpenAI uses
+\texttt{span\ qbar\ (insert\ 1\ \{z\ \textbar{}\ exp\ z\ ∈\ qbar\})}
+where Diaz uses \texttt{LogAlgTilde}, and four helper lemmas close the
+gap.
+
+The bridge becomes unconditional when the closure of
+\texttt{JointPeriods} builds.
+
+\subsection{3.3 Port progress}\label{port-progress}
+
+\begin{longtable}[]{@{}llll@{}}
+\toprule\noalign{}
+Pass & Date & Modules ok (of 5,984) & Share \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+1 & 2026-12-13 & 1,174 & 20\% \\
+4 & 2026-12-14 & 3,363 & 56\% \\
+9 & 2026-12-14 & 4,483 & 75\% \\
+18 & 2026-12-15 & 5,729 & 95.7\% \\
+19 & 2026-12-15 & 5,743 & 96.0\% \\
+\end{longtable}
+
+The loop: a build pass ranks failures by how many modules they block;
+rule-based fixers handle the mechanical cases; agents take the top
+blockers one file each, under a written brief; a human-run check (no new
+\texttt{sorry}, axiom, \texttt{native\_decide} or heartbeat option;
+compile rc 0) gates every patch.
+
+\pandocbounded{\includegraphics[keepaspectratio]{build/figures/5e9043ef8ced18c6431f76a030b0ea1229b0da44.pdf}}
+
+\subsection{3.4 What breaks between v4.34 and
+v4.36}\label{what-breaks-between-v4.34-and-v4.36}
+
+Most failures are API drift with a short list of causes:
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Change in Lean/Mathlib
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Repair
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{End}, \texttt{Aut}, \texttt{FundamentalGroup} became structures
+& \texttt{.asHom}, \texttt{.asIso}, \texttt{.of}, \texttt{fromPath} \\
+protected lemmas & \texttt{Matrix.one\_apply},
+\texttt{Polynomial.coeff\_one\_zero}, \ldots{} \\
+new \texttt{Matrix.vec} clashes with local \texttt{vec} & qualify the
+local name \\
+\texttt{ext} descends one level further into \texttt{ℤ\_{[}p{]}} & cap
+it: \texttt{ext\ i\ j\ p\ :\ 3} \\
+module system: plain \texttt{import} is private &
+\texttt{public\ import} when the content appears in public statements \\
+\texttt{IsLattice} renamed \texttt{IsFullLattice} & rename (forced
+statement change, meaning unchanged) \\
+\end{longtable}
+
+The structure changes are the only source of forced statement changes;
+they are logged per declaration for review.
+
+\subsection{3.5 Engineering the hard
+files}\label{engineering-the-hard-files}
+
+Three cases, each a different kind of cost.
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{\texttt{PPOmegaAction} (177 GB, 6,116 s).} Bisection showed
+  the cost is the kernel's check of one \emph{statement}: the
+  definitional equality \texttt{LogSeries\ p\ ≡\ (Ωc\ p).rg}. The kernel
+  unfolds two \texttt{abbrev}s first and compares a term of about 184k
+  unshared nodes. The elaborator does the same check in about 3 s.
+  Proposed repair (untested): turn those \texttt{abbrev}s into
+  \texttt{@{[}reducible{]}\ def}, which changes only the kernel's
+  unfolding order. Not on M1's path.
+\item
+  \textbf{\texttt{Geo/Deligne/MixedLog} (kernel timeout).} The original
+  fails at 375 s with a kernel deterministic timeout. Timing each
+  declaration separately found \emph{two} slow checks, the second hidden
+  behind the first. Both are a defeq between two presentations of the
+  same complex. It is cheap when the sheaf theory is a variable and
+  expensive when it is the concrete de Rham theory. Repair: prove the
+  conversion once over an abstract theory, then instantiate. Three
+  private lemmas, statements unchanged, 394 s.
+\item
+  \textbf{\texttt{Deep/Frob/Purity} (instance not found).} A missing
+  import added by the port was private under v4.36's module system; the
+  fix is \texttt{public\ import}. One line.
+\end{itemize}
+
+\section{4. Credit, licence, wording}\label{credit-licence-wording}
+
+\begin{itemize}
+\tightlist
+\item
+  OpenAI's files keep their attribution and \texttt{LICENSE-OpenAI};
+  each modified file carries a line saying what was changed and by whom.
+\item
+  Every result is labelled ``OpenAI's'', ``OpenAI's, simplified'', or
+  ``ours''.
+\item
+  A corollary of a lab theorem inherits the lab's formulation; the audit
+  step is what keeps corollaries honest.
+\item
+  No Mathlib pull requests are opened by agents.
+\end{itemize}
+
+\section{5. Status and open items}\label{status-and-open-items}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{M1} (four exponentials → Diaz): bridge done and conditional;
+  port of the closure at about 96\% of the tree; open: the remaining
+  failing and blocked modules on the \texttt{JointPeriods} path, and
+  three heavy files.
+\item
+  \textbf{M2} (Schanuel): the remaining \textasciitilde1,200 modules,
+  including \texttt{PPOmegaAction}.
+\item
+  \textbf{Forced statement changes}: listed per declaration in the port
+  log (count TODO), for review before publication.
+\item
+  \textbf{Audit}: a vacuity sweep over OpenAI's challenge statements has
+  run; its results feed the bridge review.
+\end{itemize}
+
+\section{6. Related work}\label{related-work}
+
+\begin{itemize}
+\tightlist
+\item
+  Sutherland's independent check of the Schanuel claim used a 192-core
+  machine.
+\item
+  \texttt{Guilhermefds/gieseking-transcendence} extracted a 3,274-module
+  closure of \texttt{openai/math} for one theorem and derived the
+  transcendence of Gieseking's constant from it: the same
+  closure-then-reuse idea, applied by someone else.
+\end{itemize}
+
+\end{document}
