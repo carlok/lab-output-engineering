@@ -1,9 +1,5 @@
 ---
-title: "Engineering on lab-scale Lean output"
-header-includes: |
-  ```{=latex}
-  \def\notesub{Method and a working example: openai/math → Diaz's modulus conjecture}
-  ```
+title: "Engineering on lab-scale Lean output: openai/math → Diaz"
 author: "Carlo Perassi, with Claude (Anthropic)"
 date: "Draft · 2026-12-15"
 ---
@@ -59,11 +55,7 @@ formulation risk was settled before the port finished. The result becomes uncond
 
 ## Port
 
-| Pass | Date | Modules ok |
-|---:|:--|--:|
-| 1 | 12-13 | 1,174 (20%) |
-| 9 | 12-14 | 4,483 (75%) |
-| 20 | 12-15 | 5,766 (96%) |
+Modules that build, of 5,984: 1,174 after pass 1 (12-13), 4,483 after pass 9 (12-14), 5,766 after pass 20 (12-15).
 
 Each pass ranks failures by how many modules they block. Rule-based fixers take the mechanical ones. Agents take
 the top blockers, one file each, under a written brief. A check gates every patch: build rc 0, and no new `sorry`,

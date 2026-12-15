@@ -21,12 +21,11 @@
 \AtBeginEnvironment{longtable}{\small}
 \renewcommand{\arraystretch}{1.15}
 
-\providecommand{\notesub}{}
 \makeatletter
 \renewcommand{\maketitle}{%
   {\raggedright
    {\LARGE\bfseries\color{ink}\@title\par}\vspace{0.6ex}
-   {\large\color{muted}\notesub\par}\vspace{1.2ex}
+   \vspace{0.6ex}
    {\small\color{muted}\@author\quad·\quad\@date\par}}
   \vspace{1ex}{\color{muted}\rule{\linewidth}{0.4pt}}\vspace{1ex}}
 \makeatother

@@ -15,5 +15,5 @@ function CodeBlock(el)
     assert(os.execute("mmdc -c build/mermaid.json -b white --pdfFit -i " .. src .. " -o " .. out .. p))
     os.remove(src)
   end
-  return pandoc.Para({ pandoc.Image({}, out, "", { width = "100%" }) })
+  return pandoc.Para({ pandoc.Image({}, out) })
 end
