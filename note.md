@@ -31,7 +31,7 @@ We work by **mathematical milestones**, not by files. A milestone is one theorem
 library needs. Each milestone goes through the same steps.
 
 ```mermaid
-flowchart TD
+flowchart LR
   A["Pick a milestone<br/>(a theorem another library needs)"] --> B["Import closure<br/>(only the modules it needs)"]
   B --> C["Port to the user's toolchain<br/>(statements fixed, proofs repaired)"]
   C --> D["Engineer the hard files<br/>(kernel and memory hogs)"]
