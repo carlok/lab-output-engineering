@@ -39,7 +39,7 @@ is Schanuel's conjecture, which needs the whole tree. Four exponentials (`FourEx
 
 **The library.** `diaz-modulus-lean`, Lean and Mathlib v4.36.0, proves
 `diaz_of_sfe : StrongFourExponentials → DiazModulusConjecture`. It needs four exponentials, not Schanuel. So the
-first milestone is `JointPeriods`. That leaves out about 1,200 modules, the 177 GB file among them.
+first milestone is `JointPeriods`. That leaves out about 1,200 modules.
 
 ```mermaid
 flowchart LR
@@ -75,8 +75,8 @@ Only the structure changes and one Mathlib rename force statement changes. Each 
 ## Costly files
 
 - **`PPOmegaAction`, 177 GB.** The cost comes from the statement of one lemma, not its proof. The kernel unfolds two
-  `abbrev`s and compares a term of about 184k nodes; the elaborator does the same check in 3 s. Not on the Diaz
-  path.
+  `abbrev`s and compares a term of about 184k nodes; the elaborator does the same check in 3 s. It is on
+  the Diaz path: 17 modules there wait on it.
 - **`MixedLog`, kernel timeout.** Two slow defeq checks, the second hidden behind the first. Each is cheap when the
   sheaf theory is a variable and slow when it is concrete de Rham. The fix proves the conversion once over an
   abstract theory, then instantiates it. Three private lemmas; 394 s.
