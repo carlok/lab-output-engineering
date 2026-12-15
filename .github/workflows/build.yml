@@ -1,0 +1,24 @@
+name: build note
+on:
+  push:
+    paths: ["note.md", "build/**", "Makefile", ".github/workflows/build.yml"]
+  workflow_dispatch:
+jobs:
+  pdf:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y pandoc texlive-xetex texlive-fonts-recommended lmodern
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm install -g @mermaid-js/mermaid-cli
+      - run: echo '{"args":["--no-sandbox"]}' > /tmp/puppeteer.json
+      - run: make all
+        env: { PUPPETEER_CFG: /tmp/puppeteer.json }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: note
+          path: |
+            note.pdf
+            note.tex
+            build/figures/*.pdf
