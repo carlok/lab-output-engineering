@@ -15,7 +15,7 @@ jobs:
         with: { node-version: 20 }
       - run: npm install -g @mermaid-js/mermaid-cli
       - run: echo '{"args":["--no-sandbox"]}' > /tmp/puppeteer.json
-      - run: rm -f build/figures/*.pdf && make all
+      - run: rm -f build/figures/*.pdf && make -B all
         env: { PUPPETEER_CFG: /tmp/puppeteer.json }
       - name: Commit note.tex, note.pdf and figures back
         run: |
