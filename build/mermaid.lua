@@ -15,5 +15,6 @@ function CodeBlock(el)
     assert(os.execute("mmdc -c build/mermaid.json -b white --pdfFit -i " .. src .. " -o " .. out .. p))
     os.remove(src)
   end
-  return pandoc.Para({ pandoc.Image({}, out) })
+  -- same scale for every diagram, so the box text matches across figures
+  return pandoc.RawBlock("latex", "\\begin{center}\\includegraphics[scale=0.5]{" .. out .. "}\\end{center}")
 end
