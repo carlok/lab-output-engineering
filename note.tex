@@ -166,8 +166,8 @@ second clause of \texttt{FourExponentials}, the strong form over
 \(\overline{\mathbb Q}\), and four helper lemmas to match OpenAI's
 \texttt{span\ qbar\ (insert\ 1\ \{z\ \textbar{}\ exp\ z\ ∈\ qbar\})} to
 Diaz's \texttt{LogAlgTilde}. So the formulation risk was settled before
-the port finished. The result becomes unconditional once
-\texttt{JointPeriods} builds.
+the port finished. Once \texttt{JointPeriods} built, making it
+unconditional took one line: \texttt{FourExponentials.assembled}.
 
 \subsection{Port}\label{port}
 
@@ -216,8 +216,13 @@ changes. Each is logged per declaration.
   \textbf{\texttt{PPOmegaAction}, 177 GB.} The cost comes from the
   statement of one lemma, not its proof. The kernel unfolds two
   \texttt{abbrev}s and compares a term of about 184k nodes; the
-  elaborator does the same check in 3 s. It is on the Diaz path: 17
-  modules there wait on it.
+  elaborator does the same check in 3 s. It is on the Diaz path, with 17
+  modules above it. It builds unchanged on a rented 256 GB machine: 52
+  min, 167 GB peak. A second copy of the build running beside it was
+  enough to get it killed for memory.
+\item
+  \textbf{\texttt{PPProjective}, 116 GB.} Same family; 21 min on the
+  same machine, unchanged.
 \item
   \textbf{\texttt{MixedLog}, kernel timeout.} Two slow defeq checks, the
   second hidden behind the first. Each is cheap when the sheaf theory is
@@ -234,15 +239,17 @@ changes. Each is logged per declaration.
 \begin{itemize}
 \tightlist
 \item
-  \textbf{M1, four exponentials → Diaz.} The bridge is done, though
-  conditional. The port is at 96\%; on the \texttt{JointPeriods} path
-  4,707 of 4,806 modules build, and what remains is about 30 failing
-  files and three heavy ones.
+  \textbf{M1, four exponentials → Diaz: closed (12-15).} All 4,806
+  modules on the \texttt{JointPeriods} path build on v4.36.
+  \texttt{diazModulusConjecture\ :\ DiazModulusConjecture} holds with no
+  hypothesis and the standard axioms (\texttt{propext},
+  \texttt{Classical.choice}, \texttt{Quot.sound}). The statement files
+  and \texttt{JointPeriods} itself are OpenAI's text, unchanged; 528
+  files below them carry patches, and three statements gained a coercion
+  (\texttt{f} → \texttt{f.asHom}). Heavy builds cost about \$7 of rented
+  time.
 \item
   \textbf{M2, Schanuel.} The other \textasciitilde1,200 modules.
-\item
-  \textbf{Before publication:} human review of the forced statement
-  changes.
 \end{itemize}
 
 Related: Sutherland checked the Schanuel claim independently on a
