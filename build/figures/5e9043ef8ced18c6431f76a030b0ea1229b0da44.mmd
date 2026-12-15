@@ -1,0 +1,7 @@
+flowchart LR
+  P["Build pass"] --> R["Rank failures<br/>by modules blocked"]
+  R --> F["Rule fixers<br/>(mechanical)"]
+  R --> AG["Agents<br/>(one file each, brief)"]
+  F --> CK["Check: rc 0, no new sorry/axiom,<br/>statement unchanged or logged"]
+  AG --> CK
+  CK --> P

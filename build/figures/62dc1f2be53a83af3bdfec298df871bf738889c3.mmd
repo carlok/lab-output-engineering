@@ -1,0 +1,5 @@
+flowchart LR
+  JP["OpenAI: Proofs/JointPeriods<br/>proves FourExponentials<br/>(4,805 modules)"] --> BR["Bridge.lean (59 lines)<br/>FourExponentials ⇒<br/>Diaz.StrongFourExponentials"]
+  BR --> DZ["Diaz.diaz_of_sfe"]
+  DZ --> DM["DiazModulusConjecture"]
+  SCH["OpenAI: Schanuel<br/>(5,984 modules)"] -.->|"M2, not needed by Diaz"| X["…"]
