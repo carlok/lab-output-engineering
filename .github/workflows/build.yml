@@ -15,12 +15,12 @@ jobs:
         with: { node-version: 20 }
       - run: npm install -g @mermaid-js/mermaid-cli
       - run: echo '{"args":["--no-sandbox"]}' > /tmp/puppeteer.json
-      - run: make all
+      - run: rm -f build/figures/*.pdf && make all
         env: { PUPPETEER_CFG: /tmp/puppeteer.json }
       - name: Commit note.tex, note.pdf and figures back
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f note.tex note.pdf build/figures/*.pdf
+          git add -f note.tex note.pdf && git add -A -f build/figures
           git diff --cached --quiet || git commit -m "Rebuild note.tex and note.pdf from note.md"
           git push
