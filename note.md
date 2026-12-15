@@ -1,6 +1,9 @@
 ---
 title: "Engineering on lab-scale Lean output"
-header-includes: \def\notesub{Method and a working example: openai/math → Diaz's modulus conjecture}
+header-includes: |
+  ```{=latex}
+  \def\notesub{Method and a working example: openai/math → Diaz's modulus conjecture}
+  ```
 author: "Carlo Perassi, with Claude (Anthropic)"
 date: "Draft · 2026-12-15"
 ---
@@ -60,7 +63,7 @@ formulation risk was settled before the port finished. The result becomes uncond
 |---:|:--|--:|
 | 1 | 12-13 | 1,174 (20%) |
 | 9 | 12-14 | 4,483 (75%) |
-| 19 | 12-15 | 5,743 (96%) |
+| 20 | 12-15 | 5,766 (96%) |
 
 Each pass ranks failures by how many modules they block. Rule-based fixers take the mechanical ones. Agents take
 the top blockers, one file each, under a written brief. A check gates every patch: build rc 0, and no new `sorry`,
@@ -89,8 +92,8 @@ Only the structure changes and one Mathlib rename force statement changes. Each 
 
 # Status
 
-- **M1, four exponentials → Diaz.** The bridge is done, though conditional. The port is at 96%; what remains on the
-  `JointPeriods` path is failing modules and three heavy files.
+- **M1, four exponentials → Diaz.** The bridge is done, though conditional. The port is at 96%; on the `JointPeriods`
+  path 4,707 of 4,806 modules build, and what remains is about 30 failing files and three heavy ones.
 - **M2, Schanuel.** The other ~1,200 modules.
 - **Before publication:** human review of the forced statement changes.
 
