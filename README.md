@@ -6,4 +6,4 @@ can import. The working example is `openai/math` → Diaz's modulus conjecture (
 - [`note.md`](note.md): the source, with mermaid diagrams (GitHub renders them).
 - [`note.pdf`](note.pdf) and [`note.tex`](note.tex): built from `note.md` by CI (pandoc, mermaid-cli, xelatex) and committed back on every change, so the three stay in sync. Edit only `note.md`. `make` builds them locally.
 
-**Status:** private draft. Written by Claude agents (Anthropic) under Carlo Perassi's direction.
+**Status:** draft, public since 2026-12-15. Written by Claude agents (Anthropic) under Carlo Perassi's direction.
