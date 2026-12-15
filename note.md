@@ -51,7 +51,8 @@ flowchart LR
 The bridge was written against OpenAI's statement files alone, which port in seconds. It has 59 lines and the
 standard axioms. It uses the second clause of `FourExponentials`, the strong form over $\overline{\mathbb Q}$, and
 four helper lemmas to match OpenAI's `span qbar (insert 1 {z | exp z ∈ qbar})` to Diaz's `LogAlgTilde`. So the
-formulation risk was settled before the port finished. The result becomes unconditional once `JointPeriods` builds.
+formulation risk was settled before the port finished. Once `JointPeriods` built, making it unconditional took one
+line: `FourExponentials.assembled`.
 
 ## Port
 
@@ -76,7 +77,9 @@ Only the structure changes and one Mathlib rename force statement changes. Each 
 
 - **`PPOmegaAction`, 177 GB.** The cost comes from the statement of one lemma, not its proof. The kernel unfolds two
   `abbrev`s and compares a term of about 184k nodes; the elaborator does the same check in 3 s. It is on
-  the Diaz path: 17 modules there wait on it.
+  the Diaz path, with 17 modules above it. It builds unchanged on a rented 256 GB machine: 52 min, 167 GB
+  peak. A second copy of the build running beside it was enough to get it killed for memory.
+- **`PPProjective`, 116 GB.** Same family; 21 min on the same machine, unchanged.
 - **`MixedLog`, kernel timeout.** Two slow defeq checks, the second hidden behind the first. Each is cheap when the
   sheaf theory is a variable and slow when it is concrete de Rham. The fix proves the conversion once over an
   abstract theory, then instantiates it. Three private lemmas; 394 s.
@@ -84,10 +87,12 @@ Only the structure changes and one Mathlib rename force statement changes. Each 
 
 # Status
 
-- **M1, four exponentials → Diaz.** The bridge is done, though conditional. The port is at 96%; on the `JointPeriods`
-  path 4,707 of 4,806 modules build, and what remains is about 30 failing files and three heavy ones.
+- **M1, four exponentials → Diaz: closed (12-15).** All 4,806 modules on the `JointPeriods` path build on v4.36.
+  `diazModulusConjecture : DiazModulusConjecture` holds with no hypothesis and the standard axioms
+  (`propext`, `Classical.choice`, `Quot.sound`). The statement files and `JointPeriods` itself are OpenAI's text,
+  unchanged; 528 files below them carry patches, and three statements gained a coercion (`f` → `f.asHom`).
+  Heavy builds cost about $7 of rented time.
 - **M2, Schanuel.** The other ~1,200 modules.
-- **Before publication:** human review of the forced statement changes.
 
 Related: Sutherland checked the Schanuel claim independently on a 192-core machine.
 `Guilhermefds/gieseking-transcendence` cut a 3,274-module closure for one theorem and derived that Gieseking's
