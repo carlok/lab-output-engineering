@@ -92,12 +92,11 @@
 \AtBeginEnvironment{longtable}{\small}
 \renewcommand{\arraystretch}{1.15}
 
-\providecommand{\notesub}{}
 \makeatletter
 \renewcommand{\maketitle}{%
   {\raggedright
    {\LARGE\bfseries\color{ink}\@title\par}\vspace{0.6ex}
-   {\large\color{muted}\notesub\par}\vspace{1.2ex}
+   \vspace{0.6ex}
    {\small\color{muted}\@author\quad·\quad\@date\par}}
   \vspace{1ex}{\color{muted}\rule{\linewidth}{0.4pt}}\vspace{1ex}}
 \makeatother
@@ -105,12 +104,12 @@
 \IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
 \urlstyle{same}
 \hypersetup{
-  pdftitle={Engineering on lab-scale Lean output},
+  pdftitle={Engineering on lab-scale Lean output: openai/math → Diaz},
   pdfauthor={Carlo Perassi, with Claude (Anthropic)},
   hidelinks,
   pdfcreator={LaTeX via pandoc}}
 
-\title{Engineering on lab-scale Lean output}
+\title{Engineering on lab-scale Lean output: openai/math → Diaz}
 \author{Carlo Perassi, with Claude (Anthropic)}
 \date{Draft · 2026-12-15}
 
@@ -134,7 +133,7 @@ dump has to take all of it, at an old Mathlib.
 Work by milestone: one theorem of the dump that an existing library
 needs.
 
-\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{build/figures/b729b53867ce29cb0b418cb386c65d00e37392e7.pdf}
+\pandocbounded{\includegraphics[keepaspectratio]{build/figures/b729b53867ce29cb0b418cb386c65d00e37392e7.pdf}}
 
 \begin{itemize}
 \tightlist
@@ -172,7 +171,7 @@ It needs four exponentials, not Schanuel. So the first milestone is
 \texttt{JointPeriods}. That leaves out about 1,200 modules, the 177 GB
 file among them.
 
-\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{build/figures/c0baa0a434004305b5045421be49cb164dcc7dbd.pdf}
+\pandocbounded{\includegraphics[keepaspectratio]{build/figures/c0baa0a434004305b5045421be49cb164dcc7dbd.pdf}}
 
 \subsection{Bridge first}\label{bridge-first}
 
@@ -187,17 +186,8 @@ the port finished. The result becomes unconditional once
 
 \subsection{Port}\label{port}
 
-\begin{longtable}[]{@{}rlr@{}}
-\toprule\noalign{}
-Pass & Date & Modules ok \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
-1 & 12-13 & 1,174 (20\%) \\
-9 & 12-14 & 4,483 (75\%) \\
-20 & 12-15 & 5,766 (96\%) \\
-\end{longtable}
+Modules that build, of 5,984: 1,174 after pass 1 (12-13), 4,483 after
+pass 9 (12-14), 5,766 after pass 20 (12-15).
 
 Each pass ranks failures by how many modules they block. Rule-based
 fixers take the mechanical ones. Agents take the top blockers, one file
