@@ -1,4 +1,2 @@
-note.pdf
-note.tex
-build/figures/
 .DS_Store
+build/figures/*.mmd

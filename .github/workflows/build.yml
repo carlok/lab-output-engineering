@@ -3,6 +3,8 @@ on:
   push:
     paths: ["note.md", "build/**", "Makefile", ".github/workflows/build.yml"]
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   pdf:
     runs-on: ubuntu-latest
@@ -15,10 +17,10 @@ jobs:
       - run: echo '{"args":["--no-sandbox"]}' > /tmp/puppeteer.json
       - run: make all
         env: { PUPPETEER_CFG: /tmp/puppeteer.json }
-      - uses: actions/upload-artifact@v4
-        with:
-          name: note
-          path: |
-            note.pdf
-            note.tex
-            build/figures/*.pdf
+      - name: Commit note.tex, note.pdf and figures back
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f note.tex note.pdf build/figures/*.pdf
+          git diff --cached --quiet || git commit -m "Rebuild note.tex and note.pdf from note.md"
+          git push
