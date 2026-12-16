@@ -85,6 +85,25 @@ Only the structure changes and one Mathlib rename force statement changes. Each 
   abstract theory, then instantiates it. Three private lemmas; 394 s.
 - **`Purity`, missing instance.** An import added by the port was private under v4.36 modules. One line.
 
+## Second kernels
+
+The bridge module was exported with `lean4export` (10 GB, 952,366 declarations: Mathlib, Diaz and the OpenAI
+closure) and replayed on a rented machine (about $10).
+
+| Checker | Verdict |
+|---|---|
+| con-leche `--verified` | accepted, 24 min |
+| con-ron `--verified` | accepted, 2 h 55 min |
+| lean4lean | no verdict: recursion limit at `EngineScales.assemblyStep`, a large `scl` arithmetic proof of OpenAI's |
+| Lean `--paranoid` replay | no verdict: out of memory after 2 h 35 min in 256 GB |
+
+At first the con-leche and con-ron binaries shipped with the v4.36.0 toolchain rejected one proof line in
+`IsSlice.homeo`. They type a `have` by its value, and that loses a structure-eta step. Writing
+`(comm p _).trans rfl` was enough for both. We reported it on
+[con-leche#25](https://github.com/leanprover/con-leche/issues/25) without naming the version. The maintainer could
+not reproduce it, and con-leche master (`61dd3ab`) does accept the original. The lesson: name the checker's version
+in a report, and try its master first.
+
 # Status
 
 - **M1, four exponentials → Diaz: closed (12-15).** All 4,806 modules on the `JointPeriods` path build on v4.36.
@@ -92,8 +111,10 @@ Only the structure changes and one Mathlib rename force statement changes. Each 
   (`propext`, `Classical.choice`, `Quot.sound`). The statement files and `JointPeriods` itself are OpenAI's text,
   unchanged; 441 files below them carry patches. Some intermediate statements changed spelling only, because
   Mathlib v4.36 made `End` and `Aut` structures (`f` → `f.asHom`) and renamed a few notions; none changes meaning.
-  Heavy builds cost about $7 of rented time.
-- **M2, Schanuel.** The other ~1,200 modules.
+  Heavy builds cost about $7 of rented time. Code: [openai-math-v436-four-exp](https://github.com/carlok/openai-math-v436-four-exp),
+  which builds with `lake build` from a fresh clone (16 December 2026). In the Diaz library:
+  [After four exponentials](https://github.com/carlok/diaz-modulus-lean/blob/master/docs/after-four-exponentials.md).
+- **M2, Schanuel.** The other ~1,200 modules. Optional now that Diaz is done.
 
 Related: Sutherland checked the Schanuel claim independently on a 192-core machine.
 `Guilhermefds/gieseking-transcendence` cut a 3,274-module closure for one theorem and derived that Gieseking's
