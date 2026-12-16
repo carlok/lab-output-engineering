@@ -234,6 +234,44 @@ changes. Each is logged per declaration.
   port was private under v4.36 modules. One line.
 \end{itemize}
 
+\subsection{Second kernels}\label{second-kernels}
+
+The bridge module was exported with \texttt{lean4export} (10 GB, 952,366
+declarations: Mathlib, Diaz and the OpenAI closure) and replayed on a
+rented machine (about \$10).
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Checker
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Verdict
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+con-leche \texttt{-\/-verified} & accepted, 24 min \\
+con-ron \texttt{-\/-verified} & accepted, 2 h 55 min \\
+lean4lean & no verdict: recursion limit at
+\texttt{EngineScales.assemblyStep}, a large \texttt{scl} arithmetic
+proof of OpenAI's \\
+Lean \texttt{-\/-paranoid} replay & no verdict: out of memory after 2 h
+35 min in 256 GB \\
+\end{longtable}
+
+At first the con-leche and con-ron binaries shipped with the v4.36.0
+toolchain rejected one proof line in \texttt{IsSlice.homeo}. They type a
+\texttt{have} by its value, and that loses a structure-eta step. Writing
+\texttt{(comm\ p\ \_).trans\ rfl} was enough for both. We reported it on
+\href{https://github.com/leanprover/con-leche/issues/25}{con-leche\#25}
+without naming the version. The maintainer could not reproduce it, and
+con-leche master (\texttt{61dd3ab}) does accept the original. The
+lesson: name the checker's version in a report, and try its master
+first.
+
 \section{Status}\label{status}
 
 \begin{itemize}
@@ -249,9 +287,15 @@ changes. Each is logged per declaration.
   spelling only, because Mathlib v4.36 made \texttt{End} and
   \texttt{Aut} structures (\texttt{f} → \texttt{f.asHom}) and renamed a
   few notions; none changes meaning. Heavy builds cost about \$7 of
-  rented time.
+  rented time. Code:
+  \href{https://github.com/carlok/openai-math-v436-four-exp}{openai-math-v436-four-exp},
+  which builds with \texttt{lake\ build} from a fresh clone (16 December
+  2026). In the Diaz library:
+  \href{https://github.com/carlok/diaz-modulus-lean/blob/master/docs/after-four-exponentials.md}{After
+  four exponentials}.
 \item
   \textbf{M2, Schanuel.} The other \textasciitilde1,200 modules.
+  Optional now that Diaz is done.
 \end{itemize}
 
 Related: Sutherland checked the Schanuel claim independently on a
