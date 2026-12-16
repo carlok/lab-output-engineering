@@ -120,7 +120,9 @@ in a report, and try its master first.
   be written `γ.toPath` because `FundamentalGroup` became an `End` structure. A generated file then took the 45
   theorems of the Diaz library that assumed Schanuel's conjecture and proved each without the hypothesis from
   OpenAI's `schanuel`, standard axioms only. Checked so far: module-by-module builds with return code 0 and the
-  axiom prints; a fresh-clone `lake build` of the whole tree and second kernels on its export are not yet run.
+  axiom prints, then on a rented machine ($14) a fresh-clone `lake build` of the whole tree (return code 0, 30,260
+  jobs) and con-leche `--verified` on the export of the bridge (995,468 declarations, accepted). con-ron gave no
+  verdict: the machine stopped while it was still running, after at least 2 h 36 min.
   Same repository; in the Diaz library: [After Schanuel](https://github.com/carlok/diaz-modulus-lean/blob/master/docs/after-schanuel.md).
 
 Related: Sutherland checked the Schanuel claim independently on a 192-core machine.
