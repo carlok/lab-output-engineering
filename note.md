@@ -114,7 +114,14 @@ in a report, and try its master first.
   Heavy builds cost about $7 of rented time. Code: [openai-math-v436-four-exp](https://github.com/carlok/openai-math-v436-four-exp),
   which builds with `lake build` from a fresh clone (16 December 2026). In the Diaz library:
   [After four exponentials](https://github.com/carlok/diaz-modulus-lean/blob/master/docs/after-four-exponentials.md).
-- **M2, Schanuel.** The other ~1,200 modules. Optional now that Diaz is done.
+- **M2, Schanuel: closed (12-16).** The other 1,178 modules build on v4.36 too, so all 5,984 do. It took
+  three agent rounds plus one hand fix, 116 more patched files, about an afternoon, and no rented machine: only
+  the two heavy files of M1 needed one. The new statement changes are spellings again, mostly a loop that must now
+  be written `γ.toPath` because `FundamentalGroup` became an `End` structure. A generated file then took the 45
+  theorems of the Diaz library that assumed Schanuel's conjecture and proved each without the hypothesis from
+  OpenAI's `schanuel`, standard axioms only. Checked so far: module-by-module builds with return code 0 and the
+  axiom prints; a fresh-clone `lake build` of the whole tree and second kernels on its export are not yet run.
+  Same repository; in the Diaz library: [After Schanuel](https://github.com/carlok/diaz-modulus-lean/blob/master/docs/after-schanuel.md).
 
 Related: Sutherland checked the Schanuel claim independently on a 192-core machine.
 `Guilhermefds/gieseking-transcendence` cut a 3,274-module closure for one theorem and derived that Gieseking's
